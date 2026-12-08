@@ -4,7 +4,7 @@ This repository contains [OpenGeoMetadata Aardvark](https://opengeometadata.org/
 - a [collection record](#collection-record) for NAIP as a whole, from USDA's ISO metadata;
 - a record of USDA's [image service](#image-service) for the latest imagery of each state;
 - a record of USDA's [image dates](#image-dates) for each state's imagery from each year since 2011, which show when each part of it was flown;
-- an [index map](#index-maps) of each state's tiles for each year from 2010 to 2023, which are hosted by Microsoft's [Planetary Computer](https://planetarycomputer.microsoft.com/dataset/naip).
+- an [index map](#index-maps) of each state's tiles for each year, which are hosted by Microsoft's [Planetary Computer](https://planetarycomputer.microsoft.com/dataset/naip).
 
 This repository is not an official USDA or Microsoft product.
 
@@ -35,7 +35,7 @@ withdrawn.json                           records that have left the repository
 
 - **Version:** OGM Aardvark, with no custom fields.
 - **Provider:** the index maps' `schema_provider_s` is `Microsoft Planetary Computer`, which hosts the tiles they outline and link to. Every other record's is `U.S. Department of Agriculture`.
-- **Other formats:** the collection record links USDA's ISO 19115-2 metadata for NAIP. NAIP's FGDC for the tiles from 2011 to 2019 is linked from each tile's STAC item, which is in the OpenIndexMaps metadata for each tile.
+- **Other formats:** the collection record links USDA's ISO 19115-2 metadata for NAIP. NAIP's FGDC for the tiles is linked from each tile's STAC item, which is in the OpenIndexMaps metadata for each tile.
 - **Sources:** the image dates of a state's imagery from a year name the index map of the same imagery in `dct_source_sm`: they record when each of its tiles was flown. Only the image dates say so; a viewer finds what an index map is the source of from them.
 - **Updates:** a GitHub Actions workflow rebuilds every record weekly. Files only change when what the sources say does, so unchanged sources produce no commit.
 - **Validation:** the tests in `test/` run before every harvest.
