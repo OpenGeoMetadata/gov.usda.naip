@@ -57,5 +57,5 @@
   "dct_accessRights_s": "Public",
   "gbl_mdModified_dt": "2026-10-17T15:12:32Z",
   "gbl_mdVersion_s": "Aardvark",
-  "dct_references_s": "{\"https://openindexmaps.org\":\"https://raw.githubusercontent.com/OpenGeoMetadata/gov.usda.naip/main/index-maps/usda-naip-index-ri-2021.geojson\",\"http://schema.org/downloadUrl\":[{\"url\":\"https://raw.githubusercontent.com/OpenGeoMetadata/gov.usda.naip/main/index-maps/usda-naip-index-ri-2021.geojson\",\"label\":\"GeoJSON (78 KB)\"}],\"http://schema.org/url\":\"https://planetarycomputer.microsoft.com/dataset/naip\"}"
+  "dct_references_s": "{\"https://openindexmaps.org\":\"https://raw.githubusercontent.com/OpenGeoMetadata/gov.usda.naip/main/index-maps/usda-naip-index-ri-2021.geojson\",\"http://schema.org/downloadUrl\":[{\"url\":\"https://raw.githubusercontent.com/OpenGeoMetadata/gov.usda.naip/main/index-maps/usda-naip-index-ri-2021.geojson\",\"label\":\"GeoJSON (78 KB)\"}],\"http://schema.org/thumbnailUrl\":\"https://naipeuwest.blob.core.windows.net/naip/v002/ri/2021/ri_060cm_2021/41071/m_4107129_nw_19_060_20210826.200.jpg\",\"http://schema.org/url\":\"https://planetarycomputer.microsoft.com/dataset/naip\"}"
 }

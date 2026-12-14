@@ -57,5 +57,5 @@
   "dct_accessRights_s": "Public",
   "gbl_mdModified_dt": "2026-11-12T03:40:52Z",
   "gbl_mdVersion_s": "Aardvark",
-  "dct_references_s": "{\"https://openindexmaps.org\":\"https://raw.githubusercontent.com/OpenGeoMetadata/gov.usda.naip/main/index-maps/usda-naip-index-tx-2024.geojson\",\"http://schema.org/downloadUrl\":[{\"url\":\"https://raw.githubusercontent.com/OpenGeoMetadata/gov.usda.naip/main/index-maps/usda-naip-index-tx-2024.geojson\",\"label\":\"GeoJSON (5.4 MB)\"}],\"http://schema.org/url\":\"https://planetarycomputer.microsoft.com/dataset/naip\"}"
+  "dct_references_s": "{\"https://openindexmaps.org\":\"https://raw.githubusercontent.com/OpenGeoMetadata/gov.usda.naip/main/index-maps/usda-naip-index-tx-2024.geojson\",\"http://schema.org/downloadUrl\":[{\"url\":\"https://raw.githubusercontent.com/OpenGeoMetadata/gov.usda.naip/main/index-maps/usda-naip-index-tx-2024.geojson\",\"label\":\"GeoJSON (5.4 MB)\"}],\"http://schema.org/thumbnailUrl\":\"https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/30100/m_3010064_sw_14_060_20241002.200.jpg\",\"http://schema.org/url\":\"https://planetarycomputer.microsoft.com/dataset/naip\"}"
 }

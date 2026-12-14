@@ -111,9 +111,22 @@ class IndexMapTest < Minitest::Test
     assert_equal URL, refs['https://openindexmaps.org']
     assert_equal [{ 'url' => URL, 'label' => 'GeoJSON (2 KB)' }], refs['http://schema.org/downloadUrl']
     assert_equal 'https://planetarycomputer.microsoft.com/dataset/naip', refs['http://schema.org/url']
+    assert_equal INDEX_MAPS.fetch('usda-naip-index-ri-2018').thumbnail_url, refs['http://schema.org/thumbnailUrl']
     assert_equal 'Microsoft Planetary Computer', record['schema_provider_s'], 'Planetary Computer hosts what it outlines'
     refute record.key?('dct_relation_sm'), 'the image dates name their index map, not the other way round'
     refute record.key?('dct_source_sm')
+  end
+
+  # Rhode Island's 2018 tiles without Franklin SW: Kingston OE S NE is nearest the middle of the rest
+  def test_an_index_maps_thumbnail_is_the_sheet_nearest_its_middle
+    tiles = INDEX_MAPS.fetch('usda-naip-index-ri-2018').tiles.reject { |tile| tile.code == 'm_4207161_sw' }
+
+    assert_equal 'https://naipeuwest.blob.core.windows.net/naip/v002/ri/2018/ri_060cm_2018/41071/' \
+                 'm_4107144_ne_19_060_20180816.200.jpg', IndexMap.new('ri', 2018, tiles).thumbnail_url
+  end
+
+  def test_an_index_maps_thumbnail_of_a_quarter_quadrangle_flown_twice_is_the_latest
+    assert_match(/_20221110\.200\.jpg\z/, INDEX_MAPS.fetch('usda-naip-index-ny-2022').thumbnail_url)
   end
 
   # Neither USDA nor Microsoft describes an index map, so it's given the collection's description

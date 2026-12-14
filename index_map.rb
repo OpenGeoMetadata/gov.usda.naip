@@ -60,6 +60,19 @@ class IndexMap
     [*extent.longitudes, extent.north, extent.south]
   end
 
+  # The thumbnail of the sheet nearest the middle of the index map: a picture of one quarter quadrangle of the
+  # imagery, which Planetary Computer has for every tile. None draws a whole state's. Of a quarter quadrangle flown
+  # twice, it's the latest's, which viewers draw on top.
+  def thumbnail_url
+    west, east, north, south = bounds
+    longitude = (west + east) / 2
+    latitude = (north + south) / 2
+    tiles.reverse.min_by do |tile|
+      tile_west, tile_east, tile_north, tile_south = tile.outline
+      (((tile_west + tile_east) / 2) - longitude)**2 + (((tile_north + tile_south) / 2) - latitude)**2
+    end.thumbnail_url
+  end
+
   # The first and last days the tiles were flown
   def dates
     tiles.map(&:date).minmax
