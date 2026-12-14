@@ -11,8 +11,11 @@ class ImageDatesTest < Minitest::Test
   LAYERS = ImageDates.layers(FEED)
 
   # Answers like USDA's hub and its feature layers: the feed, then for each layer's statistics and extent the
-  # answers given for its service, by default polygons flown on two days
+  # answers given for its service, by default polygons flown on two days, and for its ArcGIS Online item the answer
+  # given for the item's URL, by default ITEM
   class FakeArcGis
+    ITEM = { 'thumbnail' => 'thumbnail/thumbnail1770398827915.png' }.freeze
+
     Response = Struct.new(:code, :body, :message) do
       def is_a?(type)
         type == Net::HTTPSuccess ? code == '200' : super
@@ -29,6 +32,7 @@ class ImageDatesTest < Minitest::Test
     def get(url)
       @requests << url
       return Response.new('200', JSON.generate(FEED), 'OK') if url == ImageDates::FEED_URL
+      return Response.new('200', JSON.generate(@answers.dig(url, :item) || ITEM), 'OK') if url.start_with?(ImageDates::ITEM_URL)
 
       service, query = url.split('/query?')
       params = URI.decode_www_form(query).to_h
@@ -116,6 +120,24 @@ class ImageDatesTest < Minitest::Test
     assert_nil ImageDates.statistics(broken, ri, sleeper: pause)
     assert_equal 2, ImageDates.statistics(busy, ri, sleeper: pause).size
     assert_raises(ImageDates::Error) { ImageDates.statistics(down, ri, sleeper: pause) }
+  end
+
+  # Earlier layers' thumbnails are mostly USDA's logo, so their items aren't asked for theirs
+  def test_a_layer_from_2024_on_has_its_items_thumbnail
+    api = FakeArcGis.new
+    ri = layer('2021 Rhode Island Image Dates')
+    item = 'https://www.arcgis.com/sharing/rest/content/items/ea7614c2738d478b9e7892696c1ad166'
+
+    assert_equal "#{item}/info/thumbnail/thumbnail1770398827915.png", ImageDates.thumbnail(api, ri.merge('year' => 2024))
+    assert_nil ImageDates.thumbnail(api, ri)
+    assert_equal ["#{item}?f=json"], api.requests
+  end
+
+  def test_a_layer_whose_item_has_no_thumbnail_has_none
+    ri = layer('2021 Rhode Island Image Dates').merge('year' => 2025)
+    api = FakeArcGis.new("#{ImageDates::ITEM_URL}#{ri['item']}?f=json" => { item: { 'thumbnail' => nil } })
+
+    assert_nil ImageDates.thumbnail(api, ri)
   end
 
   def test_a_layer_is_named_by_its_states_and_year

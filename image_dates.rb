@@ -16,18 +16,25 @@ require_relative 'snapshot'
 # So each layer's polygons are measured, and kept in data/image-date-extents.json until USDA modifies the layer.
 # ArcGIS gives up measuring the biggest layers, like 2024 Texas's 22,634 polygons, after almost a minute, so a
 # measurement that takes longer than MEASURE_TIMEOUT is abandoned, and the layer keeps the feed's box.
+#
+# Each layer is an ArcGIS Online item with a thumbnail. From THUMBNAIL_YEAR on, it's a map of the layer's polygons;
+# before then, most are a map half hidden by USDA's logo and "FEATURE LAYER (HOSTED)", and 33 layers share one
+# picture, so only the later ones are kept.
 module ImageDates
   FEED_URL = 'https://naip-image-dates-usdaonline.hub.arcgis.com/api/feed/dcat-us/1.1.json'
+  ITEM_URL = 'https://www.arcgis.com/sharing/rest/content/items/'
   FILE = 'image-dates.jsonl'
   EXTENTS_FILE = File.join(__dir__, 'data', 'image-date-extents.json')
   MEASURE_TIMEOUT = 15
+  THUMBNAIL_YEAR = 2024
 
   # 2012's layer covers every state flown that year, and says which in a field of its own
   STATE_FIELD = 'State'
 
   class Error < StandardError; end
 
-  # Every layer the feed lists, each with its statistics and the extent of its polygons
+  # Every layer the feed lists, each with its statistics, the extent of its polygons, and from THUMBNAIL_YEAR on its
+  # thumbnail
   # @param extents [Extents] the layers' measured extents
   # @param measurer [#get] the client that measures them, which gives up after MEASURE_TIMEOUT
   # @return [Array<Hash>] the layers, as snapshot rows
@@ -40,7 +47,8 @@ module ImageDates
       groups = statistics(http, layer)
       next log.puts("Image dates: #{layer['title']} (#{layer['service']}) can't be queried, so it's left out") unless groups
 
-      layer.merge('groups' => groups, 'extent' => extents.fetch(layer) { extent(measurer, layer) }).compact
+      layer.merge('groups' => groups, 'extent' => extents.fetch(layer) { extent(measurer, layer) },
+                  'thumbnail' => thumbnail(http, layer)).compact
     end
     log.puts "Image dates: #{rows.size} layers, #{extents.measured} newly measured"
     Snapshot.write(dir, FILE, rows)
@@ -153,6 +161,15 @@ module ImageDates
       [values['IDATE'], by_state ? values[STATE_FIELD] : nil, values['polygons']]
         .map { |value| value.is_a?(String) ? value.strip : value }
     end
+  end
+
+  # Where ArcGIS Online serves the thumbnail of the layer's item, which the item names, e.g. thumbnail/thumbnail.png;
+  # nil before THUMBNAIL_YEAR, or for an item without one
+  def self.thumbnail(http, layer)
+    return nil if layer['year'] < THUMBNAIL_YEAR
+
+    name = request(http, "#{ITEM_URL}#{layer['item']}?f=json")['thumbnail']
+    name && "#{ITEM_URL}#{layer['item']}/info/#{name}"
   end
 
   # ArcGIS answers a failed query with 200 and an error in the JSON: a 400 for a layer that can't answer it, which

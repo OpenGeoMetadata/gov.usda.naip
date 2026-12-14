@@ -82,6 +82,15 @@ class MapperTest < Minitest::Test
     assert_equal image_dates.row['landing'], refs['http://schema.org/url']
   end
 
+  def test_an_image_dates_record_links_its_thumbnail_if_it_has_one
+    thumbnail = 'https://www.arcgis.com/sharing/rest/content/items/ea7614c2738d478b9e7892696c1ad166/info/thumbnail/thumbnail.png'
+    with = JSON.parse(Mapper.image_dates(image_dates('thumbnail' => thumbnail), description: DESCRIPTION)['dct_references_s'])
+    without = JSON.parse(Mapper.image_dates(image_dates, description: DESCRIPTION)['dct_references_s'])
+
+    assert_equal thumbnail, with['http://schema.org/thumbnailUrl']
+    refute without.key?('http://schema.org/thumbnailUrl')
+  end
+
   def test_an_image_dates_record_has_usdas_description_of_its_layer
     assert_equal USDA_DESCRIPTION, Mapper.image_dates(image_dates, description: DESCRIPTION)['dct_description_sm']
   end

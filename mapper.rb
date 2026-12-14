@@ -136,6 +136,7 @@ class Mapper
       'dct_references_s' => {
         OPENINDEXMAPS => url,
         DOWNLOAD => [{ 'url' => url, 'label' => "GeoJSON (#{size_label(bytes)})" }],
+        THUMBNAIL => index_map.thumbnail_url,
         WEB_PAGE => DATASET_URL
       }.to_json
     )
@@ -184,6 +185,7 @@ class Mapper
         DOWNLOAD => [['geojson', 'GeoJSON'], ['csv', 'CSV']].filter_map do |key, label|
           { 'url' => layer.row[key], 'label' => label } if layer.row[key]
         end,
+        THUMBNAIL => layer.row['thumbnail'],
         WEB_PAGE => layer.row['landing']
       ).to_json
     )

@@ -45,7 +45,7 @@ withdrawn.json                           records that have left the repository
 The harvester reads four things on each run, and saves what it fetched in `tmp/snapshot/`:
 - **USDA's ISO metadata:** the [ISO 19115-2 record](https://geodata.nal.usda.gov/geonetwork/srv/api/records/e2442795-2136-424f-afd1-291397b51c3d/formatters/xml) the NAIP hub links to, in the National Agricultural Library's catalog.
 - **USDA's image service:** the [description](https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer) of its image service of the latest imagery, and one statistics query of its catalog of tiles: how many it has of each state and year, and when the last were added.
-- **USDA's image dates:** the [DCAT feed](https://naip-image-dates-usdaonline.hub.arcgis.com/api/feed/dcat-us/1.1.json) of its NAIP image dates hub, with USDA's description of each layer, and a statistics query of each layer it lists: how many polygons were flown on each day, which says what years the layer covers. Layers new to `data/image-date-extents.json`, or modified since they were measured, are measured too; see [Image dates](#image-dates).
+- **USDA's image dates:** the [DCAT feed](https://naip-image-dates-usdaonline.hub.arcgis.com/api/feed/dcat-us/1.1.json) of its NAIP image dates hub, with USDA's description of each layer, and a statistics query of each layer it lists: how many polygons were flown on each day, which says what years the layer covers. Layers new to `data/image-date-extents.json`, or modified since they were measured, are measured too; see [Image dates](#image-dates). For each layer from 2024 on, its ArcGIS Online item, which names its thumbnail.
 - **Planetary Computer's tile metadata:** its [STAC API](https://planetarycomputer.microsoft.com/api/stac/v1)'s `naip` items, one state or territory at a time, a page of 1,000 at a time, keeping only the fields the index maps use. Each item is the metadata for a tile: the image of one quarter quadrangle in one year. In October 2026 there were 1.44 million, in 326 states and years.
 
 Nothing is downloaded but metadata: the tiles' images, thumbnails and FGDC stay on Planetary Computer's `naipeuwest` storage account, which serves them to anyone, with CORS, without a token.
@@ -62,6 +62,8 @@ Nothing is downloaded but metadata: the tiles' images, thumbnails and FGDC stay 
 
 USDA's image dates hub has a hosted feature layer for each state's imagery from each year since 2016, and for 2011 and 2013 to 2015, with a polygon for each exposure the imagery was made from. Each polygon gives the day and time it was flown, the camera, and the aircraft. Each layer gets a record, e.g. `usda-naip-dates-ri-2021`; 332 in October 2026.
 
+Records of layers from 2024 on link the thumbnail of the layer's ArcGIS Online item, a map of its polygons. Earlier layers' thumbnails are mostly a map half hidden by USDA's logo and "FEATURE LAYER (HOSTED)", and 33 layers share one picture, so their records have none.
+
 ### Index maps
 
 There is an [OpenIndexMaps](https://openindexmaps.org/specification/1.0.0) index map for each state's tiles from each year that Planetary Computer has, e.g. `usda-naip-index-ri-2018` for Rhode Island's in 2018. Each is a GeoJSON file of outlines, one sheet to a line, and has a record of its own.
@@ -77,7 +79,7 @@ Index maps are large; the median state-year's is 2.6 MB and Texas's are up to 12
 | `dct_spatial_sm` | `naip:state` | Named as gov.usgs.htmc names states |
 | `locn_geometry`, `dcat_bbox` | the outlines | |
 | `gbl_mdModified_dt` | `_msft:ts` | When Planetary Computer last indexed any of the tiles |
-| `dct_references_s` | | The index map, as OpenIndexMaps and as a download, and Planetary Computer's page for NAIP |
+| `dct_references_s` | `assets.thumbnail` | The index map, as OpenIndexMaps and as a download; the thumbnail of the sheet nearest the middle, a picture of one quarter quadrangle, since nothing draws a whole state's imagery of a year; and Planetary Computer's page for NAIP |
 
 The remaining fields are the same for every index map: `dct_creator_sm` and `dct_publisher_sm` are `United States. Farm Service Agency`; `gbl_resourceClass_sm` is `Maps` and `Imagery`; `gbl_resourceType_sm` is `Index maps` and `Aerial photographs`; `dct_format_s` is `GeoJSON`; `dct_rights_sm` dedicates the index map to the public domain, and says the imagery is in it; and `dct_license_sm` is CC0.
 
